@@ -1,0 +1,47 @@
+// Program.cs — This is the entry point of the entire application.
+// In .NET 8, everything is configured here: services, middleware, routing.
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ??? Register Services ???????????????????????????????????????????????????????
+// This is the Dependency Injection container.
+// Every service your app needs is registered here.
+// We'll add more here in later phases (EF Core, JWT, Repositories, etc.)
+
+builder.Services.AddControllers();
+
+// Swagger — generates an interactive API documentation page
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// CORS — allows our Angular app (running on a different port) to call this API
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200") // Angular's default port
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// ??? Build the app ????????????????????????????????????????????????????????????
+var app = builder.Build();
+
+// ??? Middleware Pipeline ??????????????????????????????????????????????????????
+// Middleware = code that runs on EVERY request, in this exact order.
+// Think of it as a chain of filters the request passes through.
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(); // Visit /swagger to test your API visually
+}
+
+app.UseHttpsRedirection();
+app.UseCors("AllowAngular");   // Must come BEFORE UseAuthorization
+app.UseAuthentication();        // Who are you? (reads the JWT token)
+app.UseAuthorization();         // Are you allowed? (checks [Authorize] attribute)
+app.MapControllers();           // Route requests to the right Controller
+
+app.Run();

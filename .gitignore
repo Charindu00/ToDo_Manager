@@ -1,0 +1,25 @@
+# Build results
+bin/
+obj/
+
+# Visual Studio cache
+.vs/
+
+# User specific files
+*.user
+*.suo
+
+# NuGet packages
+packages/
+*.nupkg
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Angular
+node_modules/
+dist/
+.angular/
+```
+ 
